@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signal Desk</title>
+    <meta
+      name="description"
+      content="Editorial dashboard for U.S. daily news aggregation, clustering, trends, and briefing."
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="ambient ambient-left"></div>
+    <div class="ambient ambient-right"></div>
+
+    <div class="page-shell">
+      <header class="hero reveal">
+        <div class="hero-copy">
+          <p class="eyebrow" data-i18n="hero.eyebrow">Signal Desk</p>
+          <h1 data-i18n="hero.title">American news flow, organized into a readable desk.</h1>
+          <p class="hero-text" data-i18n="hero.text">
+            One dashboard for the raw feed, clustered stories, trend signals, and an
+            AI-free daily briefing.
+          </p>
+          <div class="hero-actions">
+            <button
+              id="refreshButton"
+              class="action-button action-button-primary"
+              type="button"
+              data-i18n="hero.refresh"
+            >
+              Refresh feeds
+            </button>
+            <a
+              class="action-button"
+              href="/docs"
+              target="_blank"
+              rel="noreferrer"
+              data-i18n="hero.docs"
+            >
+              Open docs
+            </a>
+            <a
+              class="action-button"
+              href="/api/news?limit=5"
+              target="_blank"
+              rel="noreferrer"
+              data-i18n="hero.api"
+            >
+              View API
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-status card">
+          <div class="hero-status-top">
+            <label class="language-switch">
+              <span class="status-label">Auto refresh</span>
+              <select id="refreshIntervalSelect">
+                <option value="15">15 minutes</option>
+                <option value="30">30 minutes</option>
+                <option value="45">45 minutes</option>
+                <option value="60">60 minutes</option>
+              </select>
+            </label>
+          </div>
+          <p class="hero-status-note muted">
+            Controls how often the backend refreshes all news feeds automatically.
+          </p>
+          <div class="status-row">
+            <span class="status-label" data-i18n="status.backend">Backend</span>
+            <strong id="backendStatus">Checking...</strong>
+          </div>
+          <div class="status-row">
+            <span class="status-label" data-i18n="status.lastRefresh">Last refresh</span>
+            <strong id="refreshStatus">-</strong>
+          </div>
+          <div class="status-row">
+            <span class="status-label" data-i18n="status.nextRefresh">Next auto refresh</span>
+            <strong id="nextRefreshStatus">-</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="controls card reveal">
+        <div class="controls-header">
+          <div>
+            <p class="section-label" data-i18n="filters.label">Filters</p>
+            <h2 data-i18n="filters.title">Shape the desk</h2>
+          </div>
+          <p class="muted" data-i18n="filters.subtitle">
+            Apply once, then all panels update from the same query state.
+          </p>
+        </div>
+
+        <form id="filterForm" class="filter-grid">
+          <label class="field">
+            <span data-i18n="filters.search">Search</span>
+            <input
+              id="queryInput"
+              name="q"
+              type="search"
+              placeholder="Iran, election, Nasdaq..."
+              data-i18n-placeholder="filters.searchPlaceholder"
+            />
+          </label>
+
+          <label class="field">
+            <span data-i18n="filters.timeWindow">Time window</span>
+            <select id="hoursSelect" name="hours">
+              <option value="6" data-i18n="filters.hours6">Past 6 hours</option>
+              <option value="12" data-i18n="filters.hours12">Past 12 hours</option>
+              <option value="24" selected data-i18n="filters.hours24">Past 24 hours</option>
+              <option value="48" data-i18n="filters.hours48">Past 48 hours</option>
+              <option value="72" data-i18n="filters.hours72">Past 72 hours</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span data-i18n="filters.storyThreshold">Story threshold</span>
+            <select id="minSourcesSelect" name="minSourceCount">
+              <option value="1" selected data-i18n="filters.minSources1">1 source minimum</option>
+              <option value="2" data-i18n="filters.minSources2">2 sources minimum</option>
+              <option value="3" data-i18n="filters.minSources3">3 sources minimum</option>
+            </select>
+          </label>
+
+          <div class="field field-actions">
+            <span data-i18n="filters.run">Run</span>
+            <div class="stacked-actions">
+              <button
+                class="action-button action-button-primary"
+                type="submit"
+                data-i18n="filters.apply"
+              >
+                Apply filters
+              </button>
+              <button id="resetButton" class="action-button" type="button" data-i18n="filters.reset">
+                Reset
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="picker-grid">
+          <div class="picker-block">
+            <span class="picker-title" data-i18n="filters.categories">Categories</span>
+            <div id="categoryPills" class="pill-grid"></div>
+          </div>
+          <div class="picker-block">
+            <span class="picker-title" data-i18n="filters.sources">Sources</span>
+            <div id="sourceChecklist" class="source-grid loading-grid">
+              <span class="muted" data-i18n="filters.loadingSources">Loading source list...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics reveal">
+        <article class="metric-card card">
+          <span class="metric-label" data-i18n="metrics.cachedArticles">Cached articles</span>
+          <strong id="metricArticles">-</strong>
+        </article>
+        <article class="metric-card card">
+          <span class="metric-label" data-i18n="metrics.storyClusters">Story clusters</span>
+          <strong id="metricStories">-</strong>
+        </article>
+        <article class="metric-card card">
+          <span class="metric-label" data-i18n="metrics.trackedSources">Tracked sources</span>
+          <strong id="metricSources">-</strong>
+        </article>
+        <article class="metric-card card">
+          <span class="metric-label" data-i18n="metrics.topCategory">Top category</span>
+          <strong id="metricCategory">-</strong>
+        </article>
+      </section>
+
+      <main class="dashboard">
+        <section class="panel briefing-panel card reveal">
+          <div class="panel-header">
+            <div>
+              <p class="section-label" data-i18n="briefing.label">Briefing</p>
+              <h2 data-i18n="briefing.title">Front page summary</h2>
+            </div>
+            <p class="muted" id="briefingMeta" data-i18n="briefing.loadingMeta">
+              Compiling current desk...
+            </p>
+          </div>
+          <p id="briefingLead" class="briefing-lead" data-i18n="briefing.loadingLead">
+            Loading briefing...
+          </p>
+          <div id="briefingHighlights" class="highlight-list loading-grid"></div>
+        </section>
+
+        <section class="panel trends-panel card reveal">
+          <div class="panel-header">
+            <div>
+              <p class="section-label" data-i18n="trends.label">Trends</p>
+              <h2 data-i18n="trends.title">What is accelerating</h2>
+            </div>
+          </div>
+          <div id="trendList" class="trend-list loading-grid"></div>
+        </section>
+
+        <section class="panel stories-panel card reveal">
+          <div class="panel-header">
+            <div>
+              <p class="section-label" data-i18n="stories.label">Stories</p>
+              <h2 data-i18n="stories.title">Clustered coverage</h2>
+            </div>
+            <p class="muted" data-i18n="stories.subtitle">
+              Related headlines grouped into one story lane.
+            </p>
+          </div>
+          <div id="storyGrid" class="story-grid loading-grid"></div>
+        </section>
+
+        <section class="panel feed-panel card reveal">
+          <div class="panel-header">
+            <div>
+              <p class="section-label" data-i18n="feed.label">Feed</p>
+              <h2 data-i18n="feed.title">Latest articles</h2>
+            </div>
+            <p class="muted" data-i18n="feed.subtitle">
+              Normalized article stream from all active sources.
+            </p>
+          </div>
+          <div id="feedList" class="feed-list loading-grid"></div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

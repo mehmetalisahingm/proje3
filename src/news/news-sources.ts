@@ -1,0 +1,68 @@
+import type { NewsSourceDefinition } from './news-types';
+
+export const NEWS_SOURCES: NewsSourceDefinition[] = [
+  {
+    id: 'nyt',
+    name: 'New York Times',
+    feedUrl: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml',
+    websiteUrl: 'https://www.nytimes.com',
+    defaultCategory: 'general',
+    priority: 10,
+  },
+  {
+    id: 'cnn',
+    name: 'CNN',
+    feedUrl: 'http://rss.cnn.com/rss/cnn_topstories.rss',
+    websiteUrl: 'https://www.cnn.com',
+    defaultCategory: 'general',
+    priority: 9,
+  },
+  {
+    id: 'npr',
+    name: 'NPR',
+    feedUrl: 'https://feeds.npr.org/1001/rss.xml',
+    websiteUrl: 'https://www.npr.org',
+    defaultCategory: 'general',
+    priority: 8,
+  },
+  {
+    id: 'abc',
+    name: 'ABC News',
+    feedUrl: 'https://abcnews.go.com/abcnews/topstories',
+    websiteUrl: 'https://abcnews.go.com',
+    defaultCategory: 'general',
+    priority: 8,
+  },
+  {
+    id: 'cbs',
+    name: 'CBS News',
+    feedUrl: 'https://www.cbsnews.com/latest/rss/main',
+    websiteUrl: 'https://www.cbsnews.com',
+    defaultCategory: 'general',
+    priority: 8,
+  },
+  {
+    id: 'fox',
+    name: 'Fox News',
+    feedUrl: 'https://moxie.foxnews.com/google-publisher/latest.xml',
+    websiteUrl: 'https://www.foxnews.com',
+    defaultCategory: 'general',
+    priority: 7,
+  },
+  {
+    id: 'cnbc',
+    name: 'CNBC',
+    feedUrl: 'https://www.cnbc.com/id/100003114/device/rss/rss.html',
+    websiteUrl: 'https://www.cnbc.com',
+    defaultCategory: 'business',
+    priority: 7,
+  },
+  {
+    id: 'wsj-markets',
+    name: 'Wall Street Journal Markets',
+    feedUrl: 'https://feeds.a.dj.com/rss/RSSMarketsMain.xml',
+    websiteUrl: 'https://www.wsj.com',
+    defaultCategory: 'business',
+    priority: 7,
+  },
+];
