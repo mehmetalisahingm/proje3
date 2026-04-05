@@ -1,18 +1,17 @@
-# U.S. Daily News Aggregator Backend
+# Signal Desk
 
-Major U.S. news kaynaklarindan RSS feed ceken, veriyi normalize eden, snapshot olarak saklayan ve ust seviye analiz endpointleri sunan bir backend.
+Signal Desk is a U.S. news aggregation backend with a live dashboard. It pulls RSS feeds, normalizes data, stores snapshots, clusters related coverage, and produces AI-free trend and briefing endpoints.
 
-## Neler Hazir
+## What's Included
 
-- New York Times, CNN, NPR, ABC News, CBS News, Fox News, CNBC ve WSJ Markets feed'lerini toplar
-- Haberleri tek formata cevirir ve duplicate kayitlari temizler
-- In-memory cache ve disk uzerinde kalici snapshot tutar
-- Otomatik arka plan refresh ile feed'leri periyodik gunceller
-- Dashboard seviyesinde Turkce ve Ingilizce arayuz destegi sunar
-- Kaynak, kategori, metin ve zaman bazli filtreleme sunar
-- Benzer haberleri story cluster altinda gruplar
-- AI kullanmadan trend keyword ve daily briefing uretir
-- Swagger dokumantasyonu ile gelir
+- Pulls New York Times, CNN, NPR, ABC News, CBS News, Fox News, CNBC, and WSJ Markets feeds
+- Normalizes and deduplicates articles
+- In-memory cache plus persistent snapshot storage
+- Automatic background refresh with selectable interval (15-60 minutes)
+- Filter by source, category, query, and time window
+- Story clustering for related coverage
+- Trend keywords and daily briefing without AI
+- Swagger API docs
 
 ## Kurulum
 
@@ -27,8 +26,6 @@ API varsayilan olarak `http://localhost:3000` uzerinden calisir.
 - Dashboard: `http://localhost:3000/`
 - Swagger: `http://localhost:3000/docs`
 - Health: `http://localhost:3000/health`
-
-Not: Turkce destek AI'sizdir. Arayuz, kategori etiketleri ve backend tarafinda uretilen briefing metinleri Turkcelesir. Kaynaklardan gelen haber basliklari ve ozetleri orijinal dilinde kalir.
 
 ## Endpointler
 
@@ -72,6 +69,17 @@ Ornek:
 Invoke-RestMethod "http://localhost:3000/api/news/briefing?hours=24&limit=5"
 ```
 
+### `PUT /api/news/settings/auto-refresh`
+
+Sets the automatic refresh interval in minutes. Valid options: `15`, `30`, `45`, `60`.
+
+```powershell
+Invoke-RestMethod "http://localhost:3000/api/news/settings/auto-refresh" `
+  -Method Put `
+  -ContentType "application/json" `
+  -Body '{"autoRefreshMinutes":30}'
+```
+
 ### `GET /api/news/sources`
 
 Konfigure edilmis kaynaklari listeler.
@@ -91,7 +99,6 @@ Ortak filtreler:
 - `from`: ISO baslangic tarihi
 - `to`: ISO bitis tarihi
 - `refresh`: `true` ise cache beklemeden feed'leri tekrar ceker
-- `lang`: `en` veya `tr`
 
 Liste endpointleri:
 
